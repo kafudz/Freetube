@@ -11,7 +11,7 @@
 
 pkgname=freetube
 pkgver=0.26.0
-pkgrel=1
+pkgrel=2
 pkgdesc='An open source desktop YouTube player built with privacy in mind.'
 arch=('x86_64')
 url='https://github.com/kafudz/Freetube'
@@ -20,7 +20,7 @@ depends=('gtk3' 'nss' 'libnotify' 'libxss' 'libxtst' 'xdg-utils' 'at-spi2-core' 
 makedepends=('git' 'nodejs' 'pnpm' 'python')
 conflicts=('freetube-bin' 'freetube-git' 'freetube-local')
 options=('!strip' '!debug' '!lto' '!emptydirs')
-source=("git+https://github.com/kafudz/Freetube.git#commit=2d503cd1aa3f88530a0a45ce12b4b1fdccdd1cf6")
+source=("git+https://github.com/kafudz/Freetube.git#commit=e90b2c56779b4581a48beec79c42de45ffebf354")
 sha256sums=('SKIP')
 
 prepare() {
