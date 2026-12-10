@@ -1,0 +1,34 @@
+pkgbase = freetube-local
+	pkgdesc = A private YouTube client (local build with SABR and direct-format fixes)
+	pkgver = 0.26.3
+	pkgrel = 4
+	url = https://github.com/kafudz/Freetube
+	arch = x86_64
+	license = AGPL-3.0-or-later
+	makedepends = git
+	makedepends = nodejs
+	makedepends = pnpm
+	makedepends = python
+	depends = gtk3
+	depends = nss
+	depends = libnotify
+	depends = libxss
+	depends = libxtst
+	depends = xdg-utils
+	depends = at-spi2-core
+	depends = libsecret
+	depends = alsa-lib
+	depends = libxkbcommon
+	depends = mesa
+	provides = freetube
+	conflicts = freetube
+	conflicts = freetube-bin
+	conflicts = freetube-git
+	options = !strip
+	options = !debug
+	options = !lto
+	options = !emptydirs
+	source = git+https://github.com/kafudz/Freetube.git#commit=2d503cd1aa3f88530a0a45ce12b4b1fdccdd1cf6
+	sha256sums = SKIP
+
+pkgname = freetube-local
