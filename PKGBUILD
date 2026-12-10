@@ -1,26 +1,24 @@
-# PKGBUILD for the local FreeTube build with the SABR / HTTP 403 fixes.
+# PKGBUILD for FreeTube, built from GitHub source.
 #
-# Source is this repo (kafudz/Freetube) at the pinned commit below; its
-# code is identical to the ~/Downloads/Opencode/FreeTube-development
-# checkout those fixes were developed in. Electron 45.6.0 is bundled
+# Source is this repo (kafudz/Freetube) on GitHub at the pinned commit
+# below; its code is identical to the FreeTube development checkout
+# including the SABR / HTTP 403 fixes. Electron 45.6.0 is bundled
 # (Arch has no electron45 package yet), so this does not use the system
 # Electron like the AUR `freetube` package.
 #
 # Do NOT run makepkg in the repo root (its src/ is the project source).
 # Copy PKGBUILD to a clean directory first, then run: makepkg -si
 
-pkgname=freetube-local
-_appname=freetube
-pkgver=0.26.3
-pkgrel=4
-pkgdesc='A private YouTube client (local build with SABR and direct-format fixes)'
+pkgname=freetube
+pkgver=0.26.0
+pkgrel=1
+pkgdesc='An open source desktop YouTube player built with privacy in mind.'
 arch=('x86_64')
 url='https://github.com/kafudz/Freetube'
 license=('AGPL-3.0-or-later')
 depends=('gtk3' 'nss' 'libnotify' 'libxss' 'libxtst' 'xdg-utils' 'at-spi2-core' 'libsecret' 'alsa-lib' 'libxkbcommon' 'mesa')
 makedepends=('git' 'nodejs' 'pnpm' 'python')
-provides=("$_appname")
-conflicts=("$_appname" 'freetube-bin' 'freetube-git')
+conflicts=('freetube-bin' 'freetube-git' 'freetube-local')
 options=('!strip' '!debug' '!lto' '!emptydirs')
 source=("git+https://github.com/kafudz/Freetube.git#commit=2d503cd1aa3f88530a0a45ce12b4b1fdccdd1cf6")
 sha256sums=('SKIP')
@@ -57,26 +55,26 @@ build() {
 package() {
   cd "$srcdir/Freetube"
 
-  install -d "$pkgdir/usr/lib/$_appname" "$pkgdir/usr/bin"
-  cp -a build/linux-unpacked/. "$pkgdir/usr/lib/$_appname/"
-  chmod 4755 "$pkgdir/usr/lib/$_appname/chrome-sandbox"
-  ln -s "/usr/lib/$_appname/$_appname" "$pkgdir/usr/bin/$_appname"
+  install -d "$pkgdir/usr/lib/$pkgname" "$pkgdir/usr/bin"
+  cp -a build/linux-unpacked/. "$pkgdir/usr/lib/$pkgname/"
+  chmod 4755 "$pkgdir/usr/lib/$pkgname/chrome-sandbox"
+  ln -s "/usr/lib/$pkgname/$pkgname" "$pkgdir/usr/bin/$pkgname"
 
-  install -Dm644 _icons/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_appname.svg"
-  install -Dm644 _icons/iconColor.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/$_appname.png"
+  install -Dm644 _icons/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+  install -Dm644 _icons/iconColor.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/$pkgname.png"
 
-  cat > "$srcdir/$_appname.desktop" <<DESKTOP
+  cat > "$srcdir/$pkgname.desktop" <<DESKTOP
 [Desktop Entry]
 Name=FreeTube
 Comment=A private YouTube client
-Exec=$_appname %U
+Exec=$pkgname %U
 Terminal=false
 Type=Application
-Icon=$_appname
+Icon=$pkgname
 StartupWMClass=FreeTube
 Categories=AudioVideo;Video;Player;Feed;Network;
 MimeType=x-scheme-handler/freetube;
 DESKTOP
-  install -Dm644 "$srcdir/$_appname.desktop" "$pkgdir/usr/share/applications/$_appname.desktop"
+  install -Dm644 "$srcdir/$pkgname.desktop" "$pkgdir/usr/share/applications/$pkgname.desktop"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
