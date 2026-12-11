@@ -471,53 +471,53 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
   /** @type {string | undefined} */
   let playerId
 
-  if (sessionStorage.getItem('playerHtmlHomepageFallback') === '1') {
-    ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage('https://www.youtube.com', 'home'))
-  } else {
-    try {
-      ({ htmlPage, ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1`, 'watch'))
+  // Clear the legacy sticky homepage-fallback flag (set by older versions):
+  // a single transient watch-page failure used to poison PO token minting
+  // for every subsequent video in the session, as homepage attestation
+  // data produces tokens that YouTube rejects with HTTP 403 (SABR).
+  sessionStorage.removeItem('playerHtmlHomepageFallback')
 
-      // Using the player response from the HTML page leads to 403
-      // There should be a way to use it with a different environment but I was not able to find how
-      // It will be retrieved from '/player' endpoint
-      /*
-      const playerResponseStr = htmlPage.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});/)?.[1]
+  try {
+    ({ htmlPage, ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1`, 'watch'))
 
-      // not fatal if it is missing as we can retrieve it from Innertube ourselves
-      if (playerResponseStr) {
-        try {
-          playerResponse = JSON.parse(playerResponseStr)
-        } catch (e) {
-          console.warn('/player response extracted from the HTML page is invalid JSON', e)
-        }
-      } else {
-        console.warn('Could not find /player response in the HTML page')
+    // Using the player response from the HTML page leads to 403
+    // There should be a way to use it with a different environment but I was not able to find how
+    // It will be retrieved from '/player' endpoint
+    /*
+    const playerResponseStr = htmlPage.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});/)?.[1]
+
+    // not fatal if it is missing as we can retrieve it from Innertube ourselves
+    if (playerResponseStr) {
+      try {
+        playerResponse = JSON.parse(playerResponseStr)
+      } catch (e) {
+        console.warn('/player response extracted from the HTML page is invalid JSON', e)
       }
-      */
-
-      const nextResponseStr = htmlPage.match(/(?:window\s*\[\s*["']ytInitialData["']\s*\]|ytInitialData)\s*=\s*(\{.+?\});/)?.[1]
-
-      // not fatal if it is missing as we can retrieve it from Innertube ourselves
-      if (nextResponseStr) {
-        try {
-          nextResponse = JSON.parse(nextResponseStr)
-        } catch (e) {
-          console.warn('/next response extracted from the HTML page is invalid JSON', e)
-        }
-      } else {
-        console.warn('Could not find /next response in the HTML page')
-      }
-    } catch (watchError) {
-      console.warn('Falling back to the YT home page for the rest of the session because of:', watchError)
-
-      // Fall back to the home page for the rest of the session/until FreeTube is restarted
-      // assuming that getting the watch page captcha once is a sign that it will continue happening
-      sessionStorage.setItem('playerHtmlHomepageFallback', '1');
-
-      ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage('https://www.youtube.com', 'home'))
+    } else {
+      console.warn('Could not find /player response in the HTML page')
     }
-  }
+    */
 
+    const nextResponseStr = htmlPage.match(/(?:window\s*\[\s*["']ytInitialData["']\s*\]|ytInitialData)\s*=\s*(\{.+?\});/)?.[1]
+
+    // not fatal if it is missing as we can retrieve it from Innertube ourselves
+    if (nextResponseStr) {
+      try {
+        nextResponse = JSON.parse(nextResponseStr)
+      } catch (e) {
+        console.warn('/next response extracted from the HTML page is invalid JSON', e)
+      }
+    } else {
+      console.warn('Could not find /next response in the HTML page')
+    }
+  } catch (watchError) {
+    console.warn('Falling back to the YT home page for this video because of:', watchError)
+
+    const homePage = await getHTMLPage('https://www.youtube.com', 'home')
+    ytConfig = homePage.ytConfig
+    initialAttestationData = homePage.initialAttestationData
+    playerId = homePage.playerId
+  }
   const session = buildSessionFromYtConfig(ytConfig, fetchFunc)
 
   return {
