@@ -1,7 +1,7 @@
 pkgbase = freetube
 	pkgdesc = An open source desktop YouTube player built with privacy in mind.
 	pkgver = 0.26.1
-	pkgrel = 3
+	pkgrel = 4
 	url = https://github.com/kafudz/Freetube
 	arch = x86_64
 	license = AGPL-3.0-or-later
@@ -27,7 +27,7 @@ pkgbase = freetube
 	options = !debug
 	options = !lto
 	options = !emptydirs
-	source = git+https://github.com/kafudz/Freetube.git#commit=74822968ea47c0fd2c2ae8667715d3df4d1aca87
+	source = git+https://github.com/kafudz/Freetube.git#commit=50395f634fa520e98600206625e7d3ebe38e65a1
 	sha256sums = SKIP
 
 pkgname = freetube
